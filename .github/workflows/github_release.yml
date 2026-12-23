@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   generate-notes:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     permissions:
       contents: write  # ncipollo/release-action creates the GitHub release
 

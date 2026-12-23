@@ -101,7 +101,7 @@ jobs:
   check-artifacts:
     needs: ["parse-validate-version", "create-release-tag"]
     if: always() && needs.parse-validate-version.result == 'success' && needs.create-release-tag.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     outputs:
       github_url: ${{ steps.set-outputs.outputs.github_url }}
       pypi_url: ${{ steps.set-outputs.outputs.pypi_url }}
