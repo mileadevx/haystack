@@ -43,7 +43,7 @@ jobs:
     # We check for changes in the check-if-changed job instead of using paths/paths-ignore at workflow level.
     # This ensures the "Mark tests as completed" job always runs, which is required by Branch Protection rules.
     name: Check if changed
-    runs-on: ubuntu-slim
+    runs-on: [self-hosted, linux, x64]
     permissions:
       pull-requests: read
     # Specifying outputs is not needed to make the job work, but only to comply with actionlint
@@ -91,7 +91,7 @@ jobs:
 
   check-imports:
     needs: format
-    runs-on: ubuntu-slim
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
 
@@ -118,7 +118,7 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - ubuntu-latest
+          - self-hosted
           - windows-latest
           - macos-latest
     runs-on: ${{ matrix.os }}
@@ -152,7 +152,7 @@ jobs:
       # We only upload coverage for ubuntu-latest, as handling multiple OSes adds complexity for little gain.
       - name: Coverage comment
         id: coverage_comment
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'self-hosted'
         uses: py-cov-action/python-coverage-comment-action@63f52f4fbbffada6e8dee8ec432de7e01df9ba79 # v3.41
         with:
           GITHUB_TOKEN: ${{ github.token }}
@@ -160,7 +160,7 @@ jobs:
           MINIMUM_ORANGE: 60
 
       - name: Upload coverage comment to be posted
-        if: matrix.os == 'ubuntu-latest' && github.event_name == 'pull_request' && steps.coverage_comment.outputs.COMMENT_FILE_WRITTEN == 'true'
+        if: matrix.os == 'self-hosted' && github.event_name == 'pull_request' && steps.coverage_comment.outputs.COMMENT_FILE_WRITTEN == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: python-coverage-comment-action
@@ -295,7 +295,7 @@ jobs:
       - integration-tests-linux
       - integration-tests-macos
       - integration-tests-windows
-    runs-on: ubuntu-slim
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: deepset-ai/notify-slack-action@a65def0c8bf91d6520286ab34280151c76a5a008 # v1.1.0
         with:
@@ -304,7 +304,7 @@ jobs:
   tests-completed:
     # This job always runs and succeeds if all tests succeed or are skipped. It is required by Branch Protection rules.
     name: Mark tests as completed
-    runs-on: ubuntu-slim
+    runs-on: [self-hosted, linux, x64]
     if: ${{ always() && !cancelled() }}
     needs:
       - check-imports

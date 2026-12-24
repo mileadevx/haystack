@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   sync:
-    runs-on: ubuntu-slim
+    runs-on: [self-hosted, linux, x64]
     permissions:
       contents: write
 

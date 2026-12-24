@@ -42,7 +42,7 @@ jobs:
     # We check for changes in the check-if-changed job instead of using paths/paths-ignore at workflow level.
     # This ensures the "Slow Integration Tests completed" job always runs, which is required by Branch Protection rules.
     name: Check if changed
-    runs-on: ubuntu-slim
+    runs-on: [self-hosted, linux, x64]
     permissions:
       pull-requests: read
     # Specifying outputs is not needed to make the job work, but only to comply with actionlint
@@ -123,9 +123,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [self-hosted, macos-latest, windows-latest]
         include:
-          - os: ubuntu-latest
+          - os: self-hosted
             install_cmd: "sudo apt update && sudo apt install ffmpeg"
           - os: macos-latest
             install_cmd: "brew install ffmpeg"
@@ -147,7 +147,7 @@ jobs:
           pip install hatch==${{ env.HATCH_VERSION }} --uploaded-prior-to=P1D
 
       - name: Run Tika
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'self-hosted'
         run: |
           docker run -d -p 9998:9998 apache/tika:2.9.0.0@sha256:92d055a84e9efbedb5541fb38d635a44a16a875d88d1014c183af9eb93a09aaf
 
@@ -167,7 +167,7 @@ jobs:
   slow-integration-tests-completed:
     # This job always runs and succeeds if all tests succeed or are skipped. It is required by Branch Protection rules.
     name: Slow Integration Tests completed
-    runs-on: ubuntu-slim
+    runs-on: [self-hosted, linux, x64]
     if: ${{ always() && !cancelled() }}
     needs: slow-integration-tests
 
