@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   branch-off:
-    runs-on: ubuntu-slim
+    runs-on: [self-hosted, linux, x64]
     outputs:
       bump_version_pr_url: ${{ steps.create-pr.outputs.pull-request-url }}
 
